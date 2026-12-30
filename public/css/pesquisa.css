@@ -1,0 +1,121 @@
+.pesquisa-wrap {
+  max-width: 720px;
+  margin: 8px auto 0;
+}
+
+.pesquisa-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.pesquisa-header h1 {
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.pesquisa-header p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.pesquisa-box {
+  position: relative;
+  margin-top: 12px;
+}
+
+.pesquisa-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid #C4C4CC;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 4px;
+  outline: none;
+}
+
+.pesquisa-input:focus {
+  border-color: var(--orange);
+}
+
+.pesquisa-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 18px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+}
+
+.pesquisa-clear.visible {
+  display: grid;
+}
+
+.pesquisa-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 10px;
+}
+
+.pesquisa-meta h2 {
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.pesquisa-meta small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pesquisa-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pesquisa-sugestao {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pesquisa-sugestao:active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+.pesquisa-vazio {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 18px 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}

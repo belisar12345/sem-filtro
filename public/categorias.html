@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Categorias — Sem Filtro</title>
+<meta name="theme-color" content="#FF5500">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/categorias.css">
+<link rel="stylesheet" href="/css/comments.css">
+</head>
+<body>
+
+<div id="header-mount"></div>
+
+<main class="page-content">
+  <div class="cat-header">
+    <h1>Categorias</h1>
+    <p>Escolha uma secção para ver as notícias publicadas.</p>
+  </div>
+
+  <div class="chips-bar" id="chips-categorias"></div>
+
+  <div class="cat-count-bar">
+    <span id="cat-titulo-ativo">Todas</span>
+    <small id="cat-contador">0 notícias</small>
+  </div>
+
+  <div id="lista-categorias"></div>
+</main>
+
+<div id="footer-mount"></div>
+<div id="nav-mount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/js/firebase-config.js"></script>
+<script src="/js/fallback-data.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/article.js"></script>
+<script src="/js/comments.js"></script>
+<script src="/js/categorias.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Perfil — Sem Filtro</title>
+<meta name="theme-color" content="#FF5500">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/perfil.css">
+</head>
+<body>
+
+<div id="header-mount"></div>
+
+<main class="page-content">
+  <div class="perfil-wrap">
+    <p class="perfil-loading" id="perfil-loading">A carregar...</p>
+
+    <!-- Área quando NÃO está autenticado -->
+    <section id="area-auth" class="perfil-card" style="display:none">
+      <h1 id="titulo-perfil">Entrar</h1>
+      <p class="perfil-sub" id="subtitulo-perfil">Entre com o seu e-mail e senha para continuar.</p>
+
+      <div class="perfil-tabs">
+        <button type="button" class="perfil-tab active" id="tab-entrar">Entrar</button>
+        <button type="button" class="perfil-tab" id="tab-criar">Criar conta</button>
+      </div>
+
+      <form id="form-perfil" class="perfil-form" novalidate>
+        <div class="perfil-field" id="campo-nome" style="display:none">
+          <label for="input-nome">Nome de apresentação</label>
+          <input type="text" id="input-nome" name="nome" maxlength="80" autocomplete="name" placeholder="Como quer aparecer nos comentários">
+        </div>
+
+        <div class="perfil-field">
+          <label for="input-email">E-mail</label>
+          <input type="email" id="input-email" name="email" required autocomplete="email" placeholder="nome@exemplo.com">
+        </div>
+
+        <div class="perfil-field">
+          <label for="input-senha">Senha</label>
+          <input type="password" id="input-senha" name="senha" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+        </div>
+
+        <p class="perfil-erro" id="erro-perfil" role="alert" style="display:none"></p>
+
+        <button type="submit" class="perfil-btn" id="btn-submit">Entrar</button>
+      </form>
+
+      <p class="perfil-sub" style="margin-top:14px;margin-bottom:0">
+        Ao criar conta, o seu nome aparece nos comentários que publicar.
+      </p>
+    </section>
+
+    <!-- Área quando JÁ está autenticado -->
+    <section id="area-logado" class="perfil-card" style="display:none">
+      <h1>Meu Perfil</h1>
+      <p class="perfil-sub">Dados da sua conta no Sem Filtro.</p>
+
+      <div class="perfil-dados">
+        <div class="perfil-item">
+          <label>Nome</label>
+          <p id="perfil-nome">—</p>
+        </div>
+        <div class="perfil-item">
+          <label>E-mail</label>
+          <p id="perfil-email">—</p>
+        </div>
+        <div class="perfil-item">
+          <label>Membro desde</label>
+          <p id="perfil-desde">—</p>
+        </div>
+      </div>
+
+      <button type="button" class="perfil-btn-outline" id="btn-sair">Terminar sessão</button>
+
+      <div class="perfil-nota">
+        A sua conta será usada para publicar comentários nas notícias no próximo passo.
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="footer-mount"></div>
+<div id="nav-mount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/js/firebase-config.js"></script>
+<script src="/js/fallback-data.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/perfil.js"></script>
+</body>
+</html>

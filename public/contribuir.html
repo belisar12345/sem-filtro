@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Contribuir — Sem Filtro</title>
+<meta name="theme-color" content="#FF5500">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/contribuir.css">
+</head>
+<body>
+
+<div id="header-mount"></div>
+
+<main class="page-content">
+  <div class="cont-wrap">
+    <div class="cont-header-box">
+      <h1>Contribuir</h1>
+      <p>Envie propostas de notícias, informações locais ou textos de opinião para a redação do Sem Filtro. A equipa analisa todas as submissões.</p>
+    </div>
+
+    <p id="cont-loading" style="font-size:14px;color:#71717A;padding:12px 0">A carregar...</p>
+
+    <!-- Sem sessão -->
+    <section id="cont-deslogado" class="cont-login-box" style="display:none">
+      <p>Para enviar uma contribuição, precisa de ter uma conta de leitor no Sem Filtro.</p>
+      <a href="/perfil.html" class="cont-btn-link">Entrar ou criar conta</a>
+    </section>
+
+    <!-- Com sessão -->
+    <section id="cont-logado" style="display:none">
+      <div class="cont-card">
+        <form id="form-contribuicao" class="cont-form" novalidate>
+          <div class="cont-field">
+            <label for="cont-titulo">Título ou assunto</label>
+            <input type="text" id="cont-titulo" maxlength="120" required placeholder="Ex: Falta de água no bairro X há três dias">
+          </div>
+
+          <div class="cont-field">
+            <label for="cont-categoria">Secção</label>
+            <select id="cont-categoria">
+              <option value="Política">Política</option>
+              <option value="Regiões">Regiões</option>
+              <option value="Sociedade">Sociedade</option>
+              <option value="Economia">Economia</option>
+              <option value="Cultura">Cultura</option>
+              <option value="Desporto">Desporto</option>
+              <option value="Reportagem">Reportagem</option>
+              <option value="Opinião">Opinião</option>
+              <option value="Mundo">Mundo</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+
+          <div class="cont-field">
+            <label for="cont-local">Local / Província (opcional)</label>
+            <input type="text" id="cont-local" maxlength="80" placeholder="Ex: Luanda, Cacuaco">
+          </div>
+
+          <div class="cont-field">
+            <label for="cont-texto">Texto da contribuição</label>
+            <textarea id="cont-texto" maxlength="2000" required placeholder="Descreva a informação, o contexto, datas e factos relevantes..."></textarea>
+            <span class="cont-counter" id="cont-contador">0/2000</span>
+          </div>
+
+          <p class="cont-erro" id="cont-erro" role="alert" style="display:none"></p>
+          <div class="cont-sucesso" id="cont-sucesso" style="display:none"></div>
+
+          <button type="submit" class="cont-btn-submit" id="btn-enviar-contribuicao">Enviar contribuição</button>
+        </form>
+      </div>
+
+      <div class="section-heading">
+        <h2>As minhas contribuições</h2>
+      </div>
+
+      <div class="cont-lista" id="lista-minhas-contribuicoes"></div>
+    </section>
+  </div>
+</main>
+
+<div id="footer-mount"></div>
+<div id="nav-mount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/js/firebase-config.js"></script>
+<script src="/js/fallback-data.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/article.js"></script>
+<script src="/js/contribuir.js"></script>
+</body>
+</html>

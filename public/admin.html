@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Painel de Publicações — Sem Filtro</title>
+<meta name="theme-color" content="#FF5500">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<div id="header-mount"></div>
+
+<main class="page-content">
+  <div class="admin-wrap">
+    <p id="admin-loading" style="font-size:14px;color:#71717A;padding:12px 0">A carregar...</p>
+
+    <section id="admin-deslogado" class="admin-login-box" style="display:none">
+      <p>Precisa de iniciar sessão com uma conta de administrador para acessar o painel de publicações.</p>
+      <a href="/perfil.html" class="admin-link-btn">Ir para o Perfil</a>
+    </section>
+
+    <section id="admin-negado" class="admin-login-box" style="display:none">
+      <p>A sua conta não tem permissão de administrador. Peça à equipa para ativar o seu acesso.</p>
+    </section>
+
+    <section id="admin-painel" style="display:none">
+      <div class="admin-card">
+        <h1>Nova Publicação</h1>
+        <p>Preencha os campos abaixo. As imagens são enviadas para o Cloudinary e o texto é guardado no Firestore.</p>
+
+        <form id="form-admin" class="admin-form" novalidate>
+          <div class="admin-field">
+            <label for="adm-titulo">Título *</label>
+            <input type="text" id="adm-titulo" maxlength="140" required placeholder="Título da notícia">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-categoria">Categoria *</label>
+            <select id="adm-categoria">
+              <option value="Política">Política</option>
+              <option value="Regiões">Regiões</option>
+              <option value="Sociedade">Sociedade</option>
+              <option value="Economia">Economia</option>
+              <option value="Cultura">Cultura</option>
+              <option value="Desporto">Desporto</option>
+              <option value="Entrevista">Entrevista</option>
+              <option value="Reportagem">Reportagem</option>
+              <option value="Opinião">Opinião</option>
+              <option value="Mundo">Mundo</option>
+            </select>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-kicker">Kicker (etiqueta curta)</label>
+            <input type="text" id="adm-kicker" maxlength="60" placeholder="Ex: Tensão Militar">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-resumo-lead">Resumo de abertura (lead)</label>
+            <textarea id="adm-resumo-lead" maxlength="300" rows="2" placeholder="Frase de abertura em destaque"></textarea>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-resumo">Resumo curto (para cartões)</label>
+            <input type="text" id="adm-resumo" maxlength="160" placeholder="Resumo curto">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-conteudo">Texto completo *</label>
+            <textarea id="adm-conteudo" maxlength="4000" required placeholder="Escreva a notícia. Separe os parágrafos com uma linha vazia (Enter duas vezes)."></textarea>
+            <span class="admin-counter" id="adm-contador-conteudo">0/4000</span>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-autor">Autor</label>
+            <input type="text" id="adm-autor" maxlength="80" value="Redação Sem Filtro">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-destaque">Destaque principal?</label>
+            <select id="adm-destaque">
+              <option value="false">Não</option>
+              <option value="true">Sim (aparece no topo)</option>
+            </select>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-imagens">Imagens (pode escolher várias)</label>
+            <input type="file" id="adm-imagens" accept="image/*" multiple>
+            <div class="admin-preview" id="admin-preview"></div>
+          </div>
+
+          <p class="admin-erro" id="admin-erro" style="display:none"></p>
+          <div class="admin-sucesso" id="admin-sucesso" style="display:none"></div>
+
+          <button type="submit" class="admin-btn" id="btn-publicar">Publicar notícia</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="footer-mount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/js/firebase-config.js"></script>
+<script src="/js/fallback-data.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>
