@@ -27,6 +27,31 @@ SF.formatarHora = function(valor) {
   return new Intl.DateTimeFormat("pt-AO", { hour: "2-digit", minute: "2-digit" }).format(d);
 };
 
+SF.formatarDataHora = function(valor) {
+  var d = SF.paraData(valor);
+  if (!d) return "";
+  return new Intl.DateTimeFormat("pt-AO", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  }).format(d);
+};
+
+SF.calcularTempoLeitura = function(artigo) {
+  var partes = [];
+  if (artigo.titulo) partes.push(artigo.titulo);
+  if (artigo.resumoLead) partes.push(artigo.resumoLead);
+  if (artigo.resumo) partes.push(artigo.resumo);
+  if (Array.isArray(artigo.conteudo)) {
+    partes = partes.concat(artigo.conteudo);
+  } else if (typeof artigo.conteudo === "string") {
+    partes.push(artigo.conteudo);
+  }
+  var texto = partes.join(" ").replace(/##+/g, " ");
+  var palavras = texto.split(/\s+/).filter(Boolean).length;
+  var minutos = Math.max(1, Math.ceil(palavras / 190));
+  return minutos + " min de leitura";
+};
+
 SF.fallbackUrl = function(seed) {
   var svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675">' +
@@ -34,6 +59,14 @@ SF.fallbackUrl = function(seed) {
       '<text x="50%" y="50%" fill="#FF5500" font-family="Arial, sans-serif" font-size="46" font-weight="bold" text-anchor="middle" dominant-baseline="middle">SEM FILTRO</text>' +
     '</svg>';
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+};
+
+SF.videoPoster = function(url) {
+  if (!url) return "";
+  if (url.indexOf("res.cloudinary.com") !== -1 && url.indexOf("/video/upload/") !== -1) {
+    return url.replace(/\.(mp4|mov|webm|m4v|avi)(\?.*)?$/i, ".jpg");
+  }
+  return SF.fallbackUrl("video-" + url);
 };
 
 SF.imgTag = function(src, alt, seed) {
@@ -65,6 +98,44 @@ SF.extrairImagens = function(data) {
   return imgs;
 };
 
+SF.extrairVideos = function(data) {
+  var vids = [];
+  function adicionar(u) {
+    if (!u || typeof u !== "string") return;
+    var limpo = u.trim();
+    if (!limpo) return;
+    if (vids.indexOf(limpo) === -1) vids.push(limpo);
+  }
+  if (Array.isArray(data.videos)) data.videos.forEach(adicionar);
+  if (data.videoUrl) adicionar(data.videoUrl);
+  return vids;
+};
+
+SF.extrairFontes = function(data) {
+  var fontes = [];
+  if (Array.isArray(data.fontes)) {
+    data.fontes.forEach(function(f) {
+      if (typeof f === "string" && f.trim()) fontes.push(f.trim());
+    });
+  } else if (typeof data.fontes === "string" && data.fontes.trim()) {
+    data.fontes.split(/\n+/).forEach(function(f) {
+      if (f.trim()) fontes.push(f.trim());
+    });
+  }
+  return fontes;
+};
+
+SF.capaDoArtigo = function(a) {
+  if (a.imagens && a.imagens.length > 0) return a.imagens[0];
+  if (a.videos && a.videos.length > 0) return SF.videoPoster(a.videos[0]);
+  if (a.videoUrl) return SF.videoPoster(a.videoUrl);
+  return SF.fallbackUrl(a.id);
+};
+
+SF.temVideo = function(a) {
+  return (a.videos && a.videos.length > 0) || !!a.videoUrl;
+};
+
 SF.normalizarArtigo = function(id, data) {
   var conteudo = data.conteudo;
   if (typeof conteudo === "string") {
@@ -73,6 +144,9 @@ SF.normalizarArtigo = function(id, data) {
     conteudo = [];
   }
   var imgs = SF.extrairImagens(data);
+  var vids = SF.extrairVideos(data);
+  var fontes = SF.extrairFontes(data);
+
   return {
     id: id,
     categoria: (data.categoria || "Geral").trim(),
@@ -81,24 +155,33 @@ SF.normalizarArtigo = function(id, data) {
     resumoLead: data.resumoLead || data.resumo || "",
     resumo: data.resumo || data.resumoLead || "",
     conteudo: conteudo,
+    fontes: fontes,
     autorNome: data.autorNome || "Redação Sem Filtro",
     imagens: imgs,
     imagemUrl: imgs[0] || "",
+    legendaImagem: data.legendaImagem || "",
+    altImagem: data.altImagem || "",
+    videos: vids,
+    videoUrl: vids[0] || "",
     destaque: data.destaque === true,
-    criadoEm: data.criadoEm || new Date().toISOString()
+    criadoEm: data.criadoEm || new Date().toISOString(),
+    atualizadoEm: data.atualizadoEm || null
   };
 };
 
 SF.cartaoHorizontalHtml = function(a, prefixoId, idx) {
-  var imgs = a.imagens && a.imagens.length ? a.imagens : [SF.fallbackUrl(a.id)];
-  var counter = imgs.length > 1
-    ? '<span class="img-counter" id="' + prefixoId + '-counter-' + idx + '">1/' + imgs.length + '</span>'
+  var capa = SF.capaDoArtigo(a);
+  var temV = SF.temVideo(a);
+  var counter = a.imagens && a.imagens.length > 1
+    ? '<span class="img-counter" id="' + prefixoId + '-counter-' + idx + '">1/' + a.imagens.length + '</span>'
     : "";
+  var badgeVideo = temV ? '<span class="video-badge">Vídeo</span>' : "";
+
   return '<article class="timeline-item" data-open-id="' + SF.escapar(a.id) + '">' +
     '<div class="timeline-thumb">' +
-      '<img src="' + SF.escapar(imgs[0]) + '" alt="' + SF.escapar(a.titulo) + '" id="' + prefixoId + '-img-' + idx + '" ' +
+      '<img src="' + SF.escapar(capa) + '" alt="' + SF.escapar(a.titulo) + '" id="' + prefixoId + '-img-' + idx + '" ' +
       'onerror="this.onerror=null;this.src=\'' + SF.fallbackUrl(a.id) + '\';">' +
-      counter +
+      badgeVideo + counter +
     '</div>' +
     '<div class="timeline-body">' +
       '<div class="timeline-meta">' +
