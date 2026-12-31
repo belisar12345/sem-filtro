@@ -28,7 +28,7 @@
     <section id="admin-painel" style="display:none">
       <div class="admin-card">
         <h1>Nova Publicação</h1>
-        <p>Preencha os campos abaixo. As imagens são enviadas para o Cloudinary e o texto é guardado no Firestore.</p>
+        <p>Preencha os campos abaixo. Imagens e vídeos são enviados para o Cloudinary e o texto é guardado no Firestore.</p>
 
         <form id="form-admin" class="admin-form" novalidate>
           <div class="admin-field">
@@ -69,8 +69,13 @@
 
           <div class="admin-field">
             <label for="adm-conteudo">Texto completo *</label>
-            <textarea id="adm-conteudo" maxlength="4000" required placeholder="Escreva a notícia. Separe os parágrafos com uma linha vazia (Enter duas vezes)."></textarea>
+            <textarea id="adm-conteudo" maxlength="4000" required placeholder="Escreva a notícia. Separe os parágrafos com uma linha vazia (Enter duas vezes).&#10;Para criar um subtítulo, comece a linha com: ## "></textarea>
             <span class="admin-counter" id="adm-contador-conteudo">0/4000</span>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-fontes">Fontes de informação (uma por linha — opcional)</label>
+            <textarea id="adm-fontes" maxlength="1000" rows="3" placeholder="Ex:&#10;Ministério da Economia — https://exemplo.ao&#10;Agência Lusa"></textarea>
           </div>
 
           <div class="admin-field">
@@ -87,9 +92,33 @@
           </div>
 
           <div class="admin-field">
-            <label for="adm-imagens">Imagens (pode escolher várias)</label>
+            <label for="adm-marcar-actualizacao">Marcar como actualização (regista data/hora de actualização)</label>
+            <select id="adm-marcar-actualizacao">
+              <option value="false">Não (publicação nova)</option>
+              <option value="true">Sim (actualizado agora)</option>
+            </select>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-imagens">Imagens (pode escolher várias — JPG/WebP 1200×675)</label>
             <input type="file" id="adm-imagens" accept="image/*" multiple>
             <div class="admin-preview" id="admin-preview"></div>
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-legenda-imagem">Legenda da imagem principal (opcional)</label>
+            <input type="text" id="adm-legenda-imagem" maxlength="200" placeholder="Ex: Vista da baía de Luanda ao amanhecer. Foto: Redação">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-alt-imagem">Texto alternativo da imagem principal (acessibilidade)</label>
+            <input type="text" id="adm-alt-imagem" maxlength="160" placeholder="Descrição breve da imagem para leitores de ecrã">
+          </div>
+
+          <div class="admin-field">
+            <label for="adm-videos">Vídeos (opcional — MP4 curtos, ideal até 30–50 MB)</label>
+            <input type="file" id="adm-videos" accept="video/mp4,video/webm,video/quicktime" multiple>
+            <div class="admin-preview" id="admin-videos-preview"></div>
           </div>
 
           <p class="admin-erro" id="admin-erro" style="display:none"></p>
