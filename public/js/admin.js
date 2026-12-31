@@ -1,7 +1,6 @@
 (function() {
   window.SF = window.SF || {};
 
-  // SUBSTITUA PELO SEU CLOUD NAME DO CLOUDINARY
   var CLOUDINARY_CLOUD_NAME = "pvbemqei";
   var CLOUDINARY_UPLOAD_PRESET = "sem_filtro_noticias";
 
@@ -12,9 +11,22 @@
     formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
     var resp = await fetch(url, { method: "POST", body: formData });
-    if (!resp.ok) {
-      throw new Error("Falha no upload para o Cloudinary.");
+    if (!resp.ok) throw new Error("Falha no upload da imagem para o Cloudinary.");
+    var data = await resp.json();
+    return data.secure_url;
+  }
+
+  async function uploadVideo(file) {
+    if (file.size > 80 * 1024 * 1024) {
+      throw new Error("O vídeo \"" + file.name + "\" é demasiado grande (máx. 80 MB).");
     }
+    var url = "https://api.cloudinary.com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/video/upload";
+    var formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    var resp = await fetch(url, { method: "POST", body: formData });
+    if (!resp.ok) throw new Error("Falha no upload do vídeo para o Cloudinary.");
     var data = await resp.json();
     return data.secure_url;
   }
@@ -32,10 +44,16 @@
     var textareaLead = document.getElementById("adm-resumo-lead");
     var inputResumo = document.getElementById("adm-resumo");
     var textareaConteudo = document.getElementById("adm-conteudo");
+    var textareaFontes = document.getElementById("adm-fontes");
     var inputAutor = document.getElementById("adm-autor");
     var selectDestaque = document.getElementById("adm-destaque");
+    var selectActualizacao = document.getElementById("adm-marcar-actualizacao");
     var inputImagens = document.getElementById("adm-imagens");
+    var inputLegenda = document.getElementById("adm-legenda-imagem");
+    var inputAlt = document.getElementById("adm-alt-imagem");
+    var inputVideos = document.getElementById("adm-videos");
     var previewEl = document.getElementById("admin-preview");
+    var previewVideosEl = document.getElementById("admin-videos-preview");
     var btnPublicar = document.getElementById("btn-publicar");
     var erroEl = document.getElementById("admin-erro");
     var sucessoEl = document.getElementById("admin-sucesso");
@@ -47,7 +65,7 @@
       });
     }
 
-    if (inputImagens) {
+    if (inputImagens && previewEl) {
       inputImagens.addEventListener("change", function() {
         previewEl.innerHTML = "";
         var files = inputImagens.files;
@@ -61,6 +79,20 @@
             };
           })(files[i]);
           reader.readAsDataURL(files[i]);
+        }
+      });
+    }
+
+    if (inputVideos && previewVideosEl) {
+      inputVideos.addEventListener("change", function() {
+        previewVideosEl.innerHTML = "";
+        var files = inputVideos.files;
+        for (var i = 0; i < files.length; i++) {
+          var div = document.createElement("div");
+          div.style.cssText = "font-size:12px;color:#3F3F46;background:#F9F9FA;border:1px solid #E4E4E7;padding:6px 10px;border-radius:3px;margin-top:6px;width:100%";
+          var mb = (files[i].size / (1024 * 1024)).toFixed(1);
+          div.textContent = "Vídeo selecionado: " + files[i].name + " (" + mb + " MB)";
+          previewVideosEl.appendChild(div);
         }
       });
     }
@@ -92,15 +124,8 @@
     }
 
     window.SF.auth.onAuthStateChanged(async function(user) {
-      if (!user) {
-        mostrarDeslogado();
-        return;
-      }
-
-      if (!window.SF.db) {
-        mostrarNegado();
-        return;
-      }
+      if (!user) { mostrarDeslogado(); return; }
+      if (!window.SF.db) { mostrarNegado(); return; }
 
       try {
         var doc = await window.SF.db.collection("users").doc(user.uid).get();
@@ -127,8 +152,12 @@
       var lead = textareaLead.value.trim();
       var resumo = inputResumo.value.trim();
       var conteudo = textareaConteudo.value.trim();
+      var fontesRaw = textareaFontes ? textareaFontes.value.trim() : "";
       var autor = inputAutor.value.trim() || "Redação Sem Filtro";
       var destaque = selectDestaque.value === "true";
+      var marcarActualizacao = selectActualizacao && selectActualizacao.value === "true";
+      var legendaImagem = inputLegenda ? inputLegenda.value.trim() : "";
+      var altImagem = inputAlt ? inputAlt.value.trim() : "";
 
       if (titulo.length < 3) {
         erroEl.textContent = "O título deve ter pelo menos 3 caracteres.";
@@ -142,44 +171,73 @@
         return;
       }
 
+      var fontes = fontesRaw
+        ? fontesRaw.split(/\n+/).map(function(f) { return f.trim(); }).filter(Boolean)
+        : [];
+
       btnPublicar.disabled = true;
+      btnPublicar.textContent = "A publicar...";
 
       try {
         var imagensUrls = [];
-        var files = inputImagens.files;
-        for (var i = 0; i < files.length; i++) {
-          var url = await uploadImagem(files[i]);
-          imagensUrls.push(url);
+        var filesImg = inputImagens.files;
+        for (var i = 0; i < filesImg.length; i++) {
+          btnPublicar.textContent = "A enviar imagem " + (i + 1) + "/" + filesImg.length + "...";
+          var urlImg = await uploadImagem(filesImg[i]);
+          imagensUrls.push(urlImg);
         }
 
+        var videosUrls = [];
+        var filesVid = inputVideos.files;
+        for (var j = 0; j < filesVid.length; j++) {
+          btnPublicar.textContent = "A enviar vídeo " + (j + 1) + "/" + filesVid.length + "...";
+          var urlVid = await uploadVideo(filesVid[j]);
+          videosUrls.push(urlVid);
+        }
+
+        btnPublicar.textContent = "A guardar notícia...";
+
         var user = window.SF.auth.currentUser;
-        await window.SF.db.collection("articles").add({
+        var payload = {
           titulo: titulo,
           categoria: categoria,
           kicker: kicker,
           resumoLead: lead || resumo,
           resumo: resumo || lead,
           conteudo: conteudo,
+          fontes: fontes,
           autorNome: autor,
           destaque: destaque,
+          legendaImagem: legendaImagem,
+          altImagem: altImagem,
           imagemUrl: imagensUrls[0] || "",
           imagens: imagensUrls,
+          videoUrl: videosUrls[0] || "",
+          videos: videosUrls,
           criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
           autorUid: user.uid
-        });
+        };
+
+        if (marcarActualizacao) {
+          payload.atualizadoEm = firebase.firestore.FieldValue.serverTimestamp();
+        }
+
+        await window.SF.db.collection("articles").add(payload);
 
         form.reset();
         previewEl.innerHTML = "";
+        previewVideosEl.innerHTML = "";
         if (contadorConteudo) contadorConteudo.textContent = "0/4000";
 
         sucessoEl.textContent = "Notícia publicada com sucesso. O site já está atualizado.";
         sucessoEl.style.display = "block";
       } catch (err) {
         console.error(err);
-        erroEl.textContent = "Não foi possível publicar. Verifique o Cloud Name/Preset do Cloudinary e as regras do Firestore.";
+        erroEl.textContent = err.message || "Não foi possível publicar. Verifique o Cloudinary e o Firestore.";
         erroEl.style.display = "block";
       } finally {
         btnPublicar.disabled = false;
+        btnPublicar.textContent = "Publicar notícia";
       }
     });
   });
