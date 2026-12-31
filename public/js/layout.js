@@ -108,7 +108,7 @@
               '<ul>' +
                 '<li><a href="https://www.facebook.com/semfiltrosverdade" id="https://www.facebook.com/semfiltrosverdade">Facebook</a></li>' +
                 '<li><a href="https://www.instagram.com/semfiltro.newss?cnvx=enF0aTN4N241Y2pq&utm_source=qr" id="https://www.instagram.com/semfiltro.newss?cnvx=enF0aTN4N241Y2pq&utm_source=qr">Instagram</a></li>' +
-                '<li><a class="footer-text" href="https://wa.me/244954966492" target="_blank" rel="noopener">WhatsApp: +244 954 966 492</a></li>' +
+                '<li><a class="footer-text" href="https://wa.me/244954966492" target="_blank" rel="noopener">WhatsApp</a></li>' +
               '</ul>' +
             '</div>' +
             '<div class="footer-col">' +
